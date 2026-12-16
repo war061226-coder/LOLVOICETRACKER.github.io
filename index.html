@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>LOL Voice Tracker</title>
+<meta name="claude:search" content="롤 팀 보이스 볼륨(0~100)에 라이엇 ID와 메모를 등록하고 찾는 도구. 볼륨이나 닉네임으로 검색해 OP.GG, DeepLoL로 이동하며 JSON 백업을 지원한다. 다크 모드 목록 화면.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:dark;--bg:#10151d;--card:#181f2a;--line:#2b3545;--ink:#eef2f8;--sub:#93a0b5;--blue:#1ea7e8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+main,header{max-width:1280px;margin:auto;padding:16px}
+header,.flex{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+h1{margin:0;font-size:24px}header>div{margin-right:auto}small,.sub{color:var(--sub)}
+#status{border:1px solid #1f6b48;color:#4ade80;border-radius:20px;padding:5px 12px}
+input,select,button,a.btn,textarea{font:inherit;color:var(--ink);background:#121924;border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+button,a.btn{cursor:pointer;text-decoration:none}
+:focus-visible{outline:2px solid var(--blue)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
+#vol{width:100px;font-size:36px;font-weight:800;text-align:center}
+#range{width:100%;accent-color:var(--blue)}
+.grow{flex:1;min-width:200px}label input{display:block;width:100%}
+.primary{background:var(--blue);border-color:var(--blue);color:#04131c;font-weight:700}
+.on{background:#2b3545}
+.layout{display:grid;grid-template-columns:1fr 250px;gap:20px;align-items:start}
+.row.match{border-color:var(--blue);box-shadow:0 0 12px #1ea7e855}
+.num{width:80px;text-align:center;font-size:24px;font-weight:800;color:var(--blue)}
+.num.low{color:#f87171}.num.high{color:#fbbf24}
+.info{flex:1;min-width:180px;overflow-wrap:anywhere}
+textarea{width:100%;height:120px}
+body{background:radial-gradient(900px 400px at 30% 0,#172235,#0e131b 70%) fixed #0e131b}
+.logo{width:44px;height:44px}header>div{margin-right:auto}h1{letter-spacing:.01em;line-height:1.2}
+.card{background:linear-gradient(180deg,#1a222f,#151c27);box-shadow:0 6px 18px #0005}
+#form{padding:22px;gap:18px}
+.volbox{display:flex;align-items:center;gap:8px;font-size:40px;font-weight:800}
+#vol{width:76px;font-size:42px;border:0;background:none;padding:0;-moz-appearance:textfield}
+#vol::-webkit-inner-spin-button{display:none}
+.steps{display:grid;gap:3px}.steps button{padding:0 9px;font-size:11px;line-height:20px}
+#range{appearance:none;-webkit-appearance:none;height:8px;border:0;padding:0;border-radius:8px;background:linear-gradient(90deg,#1c6fd6,#22d3ee) 0/var(--p,75%) 100% no-repeat,#2b3545}
+#range::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#22d3ee;border:3px solid #fff;box-shadow:0 0 12px #22d3ee}
+#range::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#22d3ee;border:3px solid #fff}
+.ticks{height:7px;margin:4px 8px 0;background:repeating-linear-gradient(90deg,#56627a 0 1px,transparent 1px 10%);border-right:1px solid #56627a}
+.scale{display:flex;justify-content:space-between;color:var(--sub);font-size:12px}
+.primary{background:linear-gradient(90deg,#1c7fe0,#14c3e8);border:0;color:#fff;box-shadow:0 0 16px #14c3e855;padding:10px 20px}
+.row{padding:14px 20px;transition:border-color .15s}.row:hover{border-color:#3d5578}
+.row.match{border-color:#22d3ee;background:linear-gradient(90deg,#10354a,#172230 60%);box-shadow:0 0 18px #22d3ee55,inset 0 0 20px #22d3ee18}
+.num{width:92px;color:#22d3ee;text-shadow:0 0 12px currentColor;line-height:1.1}
+.num small{display:block;font-size:12px;font-weight:400;text-shadow:none}
+.info b{font-size:17px}.copy{border:0;background:none;color:var(--sub);padding:0 8px;font-size:16px}
+a.btn{font-weight:700;background:#1c2534;display:inline-flex;align-items:center;gap:8px}
+a.btn::before{content:'⌕';display:grid;place-items:center;width:20px;height:20px;border-radius:5px;background:linear-gradient(135deg,#3b6cf6,#22c3e8);color:#fff}
+a.btn:hover{border-color:#22d3ee;box-shadow:0 0 10px #22d3ee55}
+.mini{background:none;border:0;color:var(--sub);padding:4px 6px;font-size:12px}
+footer{text-align:center;padding:8px 16px 28px}
+footer a.btn::before{content:'▶';font-size:10px;background:#f03}
+footer a.btn:hover{border-color:#f03;box-shadow:0 0 10px #ff003355}
+@media(max-width:800px){.layout{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<svg class="logo" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 2 39 12V32L22 42 5 32V12Z" fill="#10283a" stroke="#d5b45c" stroke-width="2.5"/><path d="M13 19v6M18 14v16M23 10v24M28 15v14M33 19v6" stroke="#22d3ee" stroke-width="2.5" stroke-linecap="round"/></svg>
+<div><h1>LOL VOICE TRACKER</h1><small>Volume-to-Player Lookup &amp; Stats Shortcut</small></div>
+<span id="status">브라우저에 자동 저장</span>
+<button id="io">JSON 내보내기/가져오기</button><button id="reset">초기화</button>
+</header>
+<main>
+<section class="card" id="backup" hidden>
+<textarea id="json" aria-label="백업 JSON"></textarea>
+<div class="flex"><button id="export">내보내기</button><button id="import">붙여넣은 JSON 가져오기</button><input type="file" id="file" accept=".json" aria-label="JSON 파일 선택"></div>
+</section>
+<form class="card flex" id="form">
+<div class="volbox">[<input id="vol" type="number" min="0" max="100" value="75" required aria-label="볼륨"><div class="steps"><button type="button" id="up" aria-label="볼륨 올리기">▲</button><button type="button" id="down" aria-label="볼륨 내리기">▼</button></div></div>
+<div class="grow"><input id="range" type="range" min="0" max="100" value="75" aria-label="볼륨 슬라이더"><div class="ticks"></div><div class="scale"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div><div class="sub" style="text-align:center">Team Voice Volume</div></div>
+<label class="grow">라이엇 ID<input id="rid" placeholder="Hide on bush#KR1"></label>
+<label class="grow">메모 / 포지션<input id="memo" placeholder="미드, 오더 잘함"></label>
+<button class="primary">등록 / 수정</button>
+<div id="hit" role="status" style="width:100%"></div>
+</form>
+<div class="flex" style="margin-bottom:12px">
+<div id="tabs" class="flex"></div>
+<input id="q" class="grow" placeholder="볼륨, 닉네임, 메모 검색" aria-label="검색">
+<select id="sort" aria-label="정렬"><option value="high">볼륨 높은 순</option><option value="low">볼륨 낮은 순</option><option value="new">최근 순</option></select>
+</div>
+<div class="layout">
+<div id="list"></div>
+<aside class="card"><b>사용법</b><ol class="sub" style="padding-left:18px"><li>게임에서 팀원의 보이스 볼륨을 정한 숫자로 맞춥니다.</li><li>그 숫자와 라이엇 ID를 등록합니다.</li><li>다음 판에 볼륨을 입력하면 바로 확인할 수 있습니다.</li></ol><small>전적 버튼을 누르면 ID도 복사됩니다. 페이지가 다르게 열리면 검색창에 붙여넣으세요.</small></aside>
+</div>
+</main>
+<footer><a class="btn" href="https://www.youtube.com/@%EC%9B%8C%EC%9C%8506" target="_blank" rel="noopener">레전드심해저장소 YouTube 바로가기</a></footer>
+<script>
+const KEY='lolvoice',$=id=>document.getElementById(id);
+const TABS=[['전체',0,100],['음소거/낮음',0,20],['보통',21,79],['높음',80,100]];
+let tab=0,list=[],picked=false;
+const clean=a=>a.filter(p=>p&&Number.isInteger(p.vol)&&p.vol>=0&&p.vol<=100&&typeof p.id==='string'&&p.id.includes('#')).map(p=>({vol:p.vol,id:p.id,memo:String(p.memo||''),at:Number(p.at)||0}));
+try{
+ const s=localStorage.getItem(KEY);
+ if(s)list=clean(JSON.parse(s));
+ else list=clean(Object.entries(JSON.parse(localStorage.getItem('volbook'))||{}).map(([v,p])=>({vol:+v,id:p.name+'#'+p.tag,memo:p.memo,at:Date.now()})));
+}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(list));$('status').textContent='브라우저에 자동 저장'}catch(e){$('status').textContent='저장 실패: JSON으로 백업하세요'}}
+function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text||'';if(cls)e.className=cls;return e}
+const copy=t=>{try{navigator.clipboard.writeText(t).catch(()=>{})}catch(e){}};
+function link(label,base,id){
+ const i=id.lastIndexOf('#'),a=el('a',label+' ↗','btn');
+ a.href=base+encodeURIComponent(id.slice(0,i)+'-'+id.slice(i+1));a.target='_blank';a.rel='noopener';a.onclick=()=>copy(id);return a;
+}
+function confirmTwice(b,fn){let armed=false;const label=b.textContent;b.onclick=()=>{if(armed){armed=false;b.textContent=label;fn();return}armed=true;b.textContent='한 번 더 누르기';setTimeout(()=>{armed=false;b.textContent=label},3000)}}
+const ago=t=>{const m=Math.floor((Date.now()-t)/60000);return !t?'':m<1?'방금 전':m<60?m+'분 전':m<1440?Math.floor(m/60)+'시간 전':Math.floor(m/1440)+'일 전'};
+function render(){
+ $('range').style.setProperty('--p',$('range').value+'%');
+ const v=$('vol').value===''?-1:+$('vol').value,q=$('q').value.trim().toLowerCase(),s=$('sort').value;
+ const same=list.filter(p=>p.vol===v).sort((a,b)=>b.at-a.at);
+ $('hit').textContent=same.length?'볼륨 '+v+' 대표: '+same[0].id+(same[0].memo?' ('+same[0].memo+')':'')+(same.length>1?' 외 '+(same.length-1)+'명':''):'이 볼륨에 등록된 사람이 없습니다.';
+ $('tabs').replaceChildren(...TABS.map(([n,a,b],i)=>{const t=el('button',n+' ('+list.filter(p=>p.vol>=a&&p.vol<=b).length+')',i===tab?'on':'');t.onclick=()=>{tab=i;picked=false;render()};return t}));
+ const [,lo,hi]=TABS[tab];
+ const rows=list.filter(p=>p.vol>=lo&&p.vol<=hi&&(p.vol+' '+p.id+' '+p.memo).toLowerCase().includes(q))
+  .sort((a,b)=>(picked?(b.vol===v)-(a.vol===v):0)||(s==='new'?b.at-a.at:s==='low'?a.vol-b.vol:b.vol-a.vol)||b.at-a.at);
+ $('list').replaceChildren(...rows.map(p=>{
+  const r=el('div','','card row flex'+(p.vol===v?' match':''));
+  const c=el('button','⧉','copy');c.title='ID 복사';c.setAttribute('aria-label','ID 복사');c.onclick=()=>{copy(p.id);c.textContent='✓'};
+  const info=el('div','','info');info.append(el('b',p.id),c,el('div',p.memo,'sub'));
+  const ed=el('button','수정','mini');ed.onclick=()=>{setVol(p.vol);$('rid').value=p.id;$('memo').value=p.memo;$('form').scrollIntoView()};
+  const d=el('button','삭제','mini');confirmTwice(d,()=>{list=list.filter(x=>x!==p);save();render()});
+  const n=el('div','[ '+p.vol+' ]','num'+(p.vol<=20?' low':p.vol>=80?' high':''));n.append(el('small','Volume','sub'));
+  r.append(n,info,el('span',ago(p.at),'sub'),link('OP.GG','https://op.gg/ko/lol/summoners/kr/',p.id),link('DeepLoL','https://www.deeplol.gg/summoner/kr/',p.id),ed,d);
+  return r;
+ }));
+ if(!rows.length)$('list').append(el('div',list.length?'조건에 맞는 사람이 없습니다.':'라이엇 ID를 입력해 첫 번째 팀원을 등록하세요.','card sub'));
+}
+function setVol(v){if(v!=='')v=Math.min(100,Math.max(0,Math.round(+v)));$('vol').value=v;$('range').value=v===''?0:v;picked=true;render()}
+$('vol').oninput=e=>setVol(e.target.value);
+$('up').onclick=()=>setVol(+$('vol').value+1);$('down').onclick=()=>setVol(+$('vol').value-1);
+$('range').oninput=e=>setVol(e.target.value);
+$('q').oninput=$('sort').onchange=()=>{picked=false;render()};
+$('form').onsubmit=e=>{
+ e.preventDefault();
+ const raw=$('rid').value.trim(),i=raw.lastIndexOf('#'),name=raw.slice(0,i).trim(),tag=raw.slice(i+1).trim();
+ if(i<1||!name||!tag){$('hit').textContent='라이엇 ID를 닉네임#태그 형식으로 입력하세요.';return}
+ const id=name+'#'+tag;
+ list=list.filter(p=>p.id.toLowerCase()!==id.toLowerCase());
+ list.push({vol:+$('vol').value,id,memo:$('memo').value.trim(),at:Date.now()});
+ $('rid').value=$('memo').value='';save();picked=true;render();
+};
+$('io').onclick=()=>$('backup').hidden=!$('backup').hidden;
+$('export').onclick=()=>{
+ $('json').value=JSON.stringify(list,null,2);$('json').select();
+ const a=el('a');a.href=URL.createObjectURL(new Blob([$('json').value],{type:'application/json'}));a.download='lol-voice-tracker.json';a.click();
+};
+function load(text){
+ try{
+  const add=clean(JSON.parse(text));if(!add.length)throw 0;
+  const ids=new Set(add.map(p=>p.id.toLowerCase()));
+  list=list.filter(p=>!ids.has(p.id.toLowerCase())).concat(add);save();render();
+  $('status').textContent=add.length+'명을 가져왔습니다';
+ }catch(e){$('status').textContent='가져올 수 없는 JSON입니다'}
+}
+$('import').onclick=()=>load($('json').value);
+$('file').onchange=async e=>{const f=e.target.files[0];if(f)load(await f.text());e.target.value=''};
+confirmTwice($('reset'),()=>{list=[];save();render()});
+render();
+</script>
+</body>
+</html>
